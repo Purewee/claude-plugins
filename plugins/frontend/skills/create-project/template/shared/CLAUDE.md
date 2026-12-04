@@ -36,7 +36,8 @@ It reads a REST API through a zod-validated client (`lib/api.ts`, envelope `{ su
 | `pnpm lint` | Biome (format, imports, lint) and oxlint; fails on any warning |
 | `pnpm lint:fix` | Same as `lint`, applying every safe fix |
 | `pnpm format` | Biome formatting only |
-| `pnpm test` | Vitest once, with coverage and the per-file gate |
+| `pnpm test` | Vitest once, with coverage and the per-file gate; run it once before a push, not after every edit |
+| `pnpm vitest run <path>` | Only the tests under a file or folder: the run to use while iterating |
 | `pnpm test:watch` | Vitest in watch mode |
 | `pnpm verify` | `lint`, `typecheck`, `test` and `build` in a row |
 | `pnpm dlx shadcn@latest add <name>` | Adds a shadcn primitive to `src/components/ui/`; run `pnpm lint:fix` after it |
@@ -584,12 +585,13 @@ Biome and oxlint enforce the rules they can: kebab-case file names, default expo
 <!-- #if vite -->
 - **The registry test** (`src/pages.test.tsx`) renders every fixed page in `PAGES`, checks its tab title, that neither the 404 nor the 500 page shows, and that every internal link resolves to a registered page.
 <!-- #endif -->
+- **Scope:** while iterating, run only the tests of the files you changed (`pnpm vitest run src/components/<feature>` or the test file itself); the whole suite runs once, right before the push, because that run enforces the coverage gate.
 - **Coverage:** `pnpm test` prints a table of the files below 100% and writes `coverage/index.html`. The gate is 80% per file on lines, statements, functions and branches; a file no test imports counts as 0% and fails the run.
 
 ## Before you call a change done
 
 1. `pnpm lint`
 2. `pnpm typecheck`
-3. `pnpm test` (with the coverage gate)
+3. `pnpm test` (the full suite with the coverage gate, once; scoped `pnpm vitest run <path>` runs are enough while iterating)
 4. `pnpm build`
 5. README.md and CLAUDE.md updated if a command or convention changed.
